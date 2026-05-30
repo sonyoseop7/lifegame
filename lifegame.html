@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title>Conway's Game of Life</title>
+  <style>
+    .cell {
+      display: inline-block;
+      border: 1px solid white;
+      background-color: lightgray;
+      width: 10px;
+      height: 10px;
+      margin: 0px 0px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <button onclick="clearWorld();">clear</button>
+  <button onclick="clearInterval(mylnterval);">stop</button>
+  <button onclick="NextGeneration();">next</button>
+  <button onclick="mylnterval = setInterval(NextGeneration,300);">start</button><hr/>
+  <button onclick="drawMyName();">intro</button>
+
+  <div style='line-height: 10px;'>
+  
+  <script>
+    const size = 20;
+    
+    const arraySize = size * size;
+    const neighbor = [[-1,-1], [-1,0], [-1,1], [0,-1], [0,1], [1,-1], [1,0], [1,1]];
+    var curr = Array(arraySize).fill(0);
+    var next = Array(arraySize);
+    var timer = null; 
+
+    for(let i=0; i<size; i++) {
+      for (let j=0; j<size; j++) {
+        let id = i * size + j;
+        
+        document.write(`<div class="cell" id="${id}" onclick="Toggle(this, ${id});"></div>`);
+      }
+      document.write("<br/>");
+    }
+
+    function Toggle(element, id) {
+      if (curr[id] === 1) {
+        curr[id] = 0;
+        element.style.backgroundColor = 'lightgray';
+      } else {
+        curr[id] = 1;
+        element.style.backgroundColor = 'gray';
+      }
+    }
+
+    function nextState(id) {
+      const i = parseInt(id / size);
+      const j = id % size;
+      let count = 0;
+      
+      for (let k=0; k<8; k++) {
+        const ii = i + neighbor[k][0];
+        const jj = j + neighbor[k][1];
+        if (ii < 0 || ii >= size) continue;
+        if (jj < 0 || jj >= size) continue;
+        if (curr[ii * size + jj] == 1) count++;
+      }
+      
+      if (curr[i * size + j] == 1 && (count == 2 || count == 3)) return 1;
+      if (curr[i * size + j] == 0 && count == 3) return 1;
+      return 0;
+    }
+
+    function NextGeneration() {
+      for(let id=0; id<arraySize; id++) next[id] = nextState(id);
+      for(let id=0; id<arraySize; id++) curr[id] = next[id];
+      drawWorld();
+    }
+
+    function drawWorld() {
+      for(let id=0; id<arraySize; id++) {
+        let element = document.getElementById(String(id));
+        if (curr[id]) element.style.backgroundColor = "gray";
+        else element.style.backgroundColor = "lightgray";
+      }
+    }
+
+    
+    function clearWorld() {
+      stopWorld(); 
+      curr.fill(0);
+      drawWorld();
+    }
+
+    
+    function startWorld() {
+      if (!timer) {
+        timer = setInterval(NextGeneration, 200); // 0.2초마다 다음 세대 실행
+      }
+    }
+
+    function stopWorld() {
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+      }
+    }
+    function drawMyName() {
+  clearWorld(); 
+  
+  const namePoints = [
+    22, 27, 28, 29, 34, 41, 43, 46, 50, 53, 55, 60, 62, 64, 
+    66, 70, 72, 82, 86, 90, 92, 100, 101, 102, 103, 104, 
+    107, 108, 109, 134, 140, 147,149,169,154, 155,156, 160, 167, 174,
+    180, 181, 182, 183, 184, 186, 187, 188, 189, 190, 194, 195,196,197,
+    57,137,157,177,197,38,58,78,98,118,76,96,
+  ];
+  namePoints.forEach(id => {
+    if(id < arraySize) {
+      curr[id] = 1; // 데이터를 '살아있음'으로 변경
+      const el = document.getElementById(String(id));
+      if(el) el.style.backgroundColor = "gray";
+    }
+  });
+
+  drawWorld();
+}
+  </script>
+  </div>
+  <div style="font-size: 12px; margin-bottom: 10px;">
+  20233108 손요섭: 꽤 재밌네요</div>
+</body>
+</html>
